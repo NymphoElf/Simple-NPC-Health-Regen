@@ -60,6 +60,10 @@ void OnMessage(SKSE::MessagingInterface::Message* message) {
 	case SKSE::MessagingInterface::kNewGame:
 		logs::info("New Game");
 
+		Config::DaedraUpdateNeeded = true;
+		Config::HumanoidUpdateNeeded = true;
+		Config::UndeadUpdateNeeded = true;
+
 		SetAllActorHealRates();
 		break;
 	case SKSE::MessagingInterface::kSaveGame:

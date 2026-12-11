@@ -6,14 +6,35 @@
 
 #include "Config.h"
 
-void SetHealRate(RE::Actor* akActor) {
+void SetAnimalHealRate(RE::Actor* akActor, float HealRate) {
+	Logger::Log("<Regen> [SetAnimalHealRate] Heal Rate set to " + std::to_string(HealRate), Logger::Core, Logger::Info);
+
+	akActor->AsActorValueOwner()->SetBaseActorValue(RE::ActorValue::kHealRate, HealRate);
+	akActor->AsActorValueOwner()->SetActorValue(RE::ActorValue::kHealRate, HealRate);
+}
+
+void SetUndeadHealRate(RE::Actor* akActor, float HealRate) {
+	Logger::Log("<Regen> [SetUndeadHealRate] Heal Rate set to " + std::to_string(HealRate), Logger::Core, Logger::Info);
+
+	akActor->AsActorValueOwner()->SetBaseActorValue(RE::ActorValue::kHealRate, HealRate);
+	akActor->AsActorValueOwner()->SetActorValue(RE::ActorValue::kHealRate, HealRate);
+}
+
+void SetDaedraHealRate(RE::Actor* akActor, float HealRate) {
+	Logger::Log("<Regen> [SetDaedraHealRate] Heal Rate set to " + std::to_string(HealRate), Logger::Core, Logger::Info);
+
+	akActor->AsActorValueOwner()->SetBaseActorValue(RE::ActorValue::kHealRate, HealRate);
+	akActor->AsActorValueOwner()->SetActorValue(RE::ActorValue::kHealRate, HealRate);
+}
+
+void SetHumanoidHealRate(RE::Actor* akActor) {
 	RE::TESRace* akRace = akActor->GetRace();
 
 	float HealRate = 0.7f;
 
 	if (!akRace) {
-		Logger::Log("<Regen> [SetHealRate] ERROR: Actor Race returned NULL!", Logger::Core, Logger::Error);
-		HealRate = 0.0f;
+		Logger::Log("<Regen> [SetHumanoidHealRate] ERROR: Actor Race returned NULL!", Logger::Core, Logger::Error);
+		return;
 	}
 	else if (Config::OverrideRegenValues) {
 		if (akRace == Core::DefaultRaces[Core::Altmer] || akRace == Core::DefaultRaces[Core::AltmerVampire]
@@ -39,7 +60,8 @@ void SetHealRate(RE::Actor* akActor) {
 			) {
 			HealRate = Config::RaceHealthOverrides[Config::Dunmer];
 		}
-		else if (akRace == Core::DefaultRaces[Core::Imperial] || akRace == Core::DefaultRaces[Core::ImperialVampire]) {
+		else if (akRace == Core::DefaultRaces[Core::Imperial] || akRace == Core::DefaultRaces[Core::ImperialVampire] ||
+			(InstalledMods::UBE && (akRace == UBE::UBERaces[UBE::Imperial] || akRace == UBE::UBERaces[UBE::ImperialVampire]))) {
 			HealRate = Config::RaceHealthOverrides[Config::Imperial];
 		}
 		else if (akRace == Core::DefaultRaces[Core::Khajiit] || akRace == Core::DefaultRaces[Core::KhajiitVampire]) {
@@ -59,6 +81,10 @@ void SetHealRate(RE::Actor* akActor) {
 			|| (InstalledMods::UBE && (akRace == UBE::UBERaces[UBE::Redguard] || akRace == UBE::UBERaces[UBE::RedguardVampire]))
 			) {
 			HealRate = Config::RaceHealthOverrides[Config::Redguard];
+		}
+		else {
+			Logger::Log("<Regen> [SetHumanoidHealRate] WARNING: Unrecognized Actor Race " + LogFormData(akRace), Logger::Core, Logger::Warning);
+			return;
 		}
 	}
 	else if (InstalledMods::SkyrimRedone) {
@@ -85,6 +111,10 @@ void SetHealRate(RE::Actor* akActor) {
 			) {
 			HealRate = 0.65f;
 		}
+		else if (akRace == Core::DefaultRaces[Core::Imperial] || akRace == Core::DefaultRaces[Core::ImperialVampire] ||
+			(InstalledMods::UBE && (akRace == UBE::UBERaces[UBE::Imperial] || akRace == UBE::UBERaces[UBE::ImperialVampire]))) {
+			HealRate = 0.7f;
+		}
 		else if (akRace == Core::DefaultRaces[Core::Khajiit] || akRace == Core::DefaultRaces[Core::KhajiitVampire]) {
 			HealRate = 0.55f;
 		}
@@ -103,9 +133,36 @@ void SetHealRate(RE::Actor* akActor) {
 			) {
 			HealRate = 0.75f;
 		}
+		else {
+			Logger::Log("<Regen> [SetHumanoidHealRate] WARNING: Unrecognized Actor Race " + LogFormData(akRace), Logger::Core, Logger::Warning);
+			return;
+		}
+	}
+	else {
+		bool PlayableRaceFound = false;
+		for (UINT8 Index = 0; Index < Core::TotalDefaultRaces; ++Index) {
+			if (akRace == Core::DefaultRaces[Index]) {
+				PlayableRaceFound = true;
+				break;
+			}
+		}
+
+		if (!PlayableRaceFound && InstalledMods::UBE) {
+			for (UINT8 Index = 0; Index < UBE::TotalUBERaces; ++Index) {
+				if (akRace == UBE::UBERaces[Index]) {
+					PlayableRaceFound = true;
+					break;
+				}
+			}
+		}
+
+		if (!PlayableRaceFound) {
+			Logger::Log("<Regen> [SetHumanoidHealRate] WARNING: Unrecognized Actor Race " + LogFormData(akRace), Logger::Core, Logger::Warning);
+			return;
+		}
 	}
 
-	Logger::Log("<Regen> [SetHealRate] Heal Rate set to " + std::to_string(HealRate), Logger::Debug, Logger::Info);
+	Logger::Log("<Regen> [SetHumanoidHealRate] Heal Rate set to " + std::to_string(HealRate), Logger::Core, Logger::Info);
 
 	akActor->AsActorValueOwner()->SetBaseActorValue(RE::ActorValue::kHealRate, HealRate);
 	akActor->AsActorValueOwner()->SetActorValue(RE::ActorValue::kHealRate, HealRate);
@@ -115,7 +172,7 @@ void RemoveHealRate(RE::Actor* akActor) {
 	akActor->AsActorValueOwner()->SetBaseActorValue(RE::ActorValue::kHealRate, 0.0f);
 	akActor->AsActorValueOwner()->SetActorValue(RE::ActorValue::kHealRate, 0.0f);
 
-	Logger::Log("<Regen> [RemoveHealRate] Heal Rate removed", Logger::Debug, Logger::Info);
+	Logger::Log("<Regen> [RemoveHealRate] Heal Rate removed", Logger::Core, Logger::Info);
 }
 
 void SetAllActorHealRates() {
@@ -131,14 +188,7 @@ void SetAllActorHealRates() {
 
 	for (const auto& [id, form] : *forms) {
 		auto* actor = form ? form->As<RE::Actor>() : nullptr;
-		if (actor && !actor->IsPlayerRef() && !actor->HasKeyword(Core::ActorType_Dragon) && !actor->HasKeyword(Core::ActorType_Dwarven) &&
-				(
-					(actor->HasKeyword(Core::ActorType_Animal) && Config::IncludeAnimals) ||
-					(actor->HasKeyword(Core::ActorType_Undead) && Config::IncludeUndead) ||
-					(actor->HasKeyword(Core::ActorType_Daedra) && Config::IncludeDaedra) ||
-					(!actor->HasKeyword(Core::ActorType_Animal) && !actor->HasKeyword(Core::ActorType_Undead) && !actor->HasKeyword(Core::ActorType_Daedra))
-				)
-			) {
+		if (actor && !actor->IsPlayerRef() && !actor->HasKeyword(Core::ActorType_Dragon) && !actor->HasKeyword(Core::ActorType_Dwarven)) {
 			Actors.push_back(actor);
 		}
 	}
@@ -146,7 +196,34 @@ void SetAllActorHealRates() {
 	for (UINT32 Index = 0; Index < Actors.size(); ++Index) {
 		Logger::Log("<Regen> [SetAllActorHealRates] Actor Form is " + LogActorData(Actors[Index]), Logger::Core, Logger::Info);
 		Logger::Log("<Regen> [SetAllActorHealRates] Base Actor Form is " + LogFormData(Actors[Index]->GetActorBase()), Logger::Core, Logger::Info);
-
-		Config::Uninstall ? RemoveHealRate(Actors[Index]) : SetHealRate(Actors[Index]);
+		
+		if (!Config::Uninstall) {
+			if (Actors[Index]->HasKeyword(Core::ActorType_Animal) && Config::AnimalUpdateNeeded) {
+				Config::IncludeAnimals ? SetAnimalHealRate(Actors[Index], Config::AnimalHealRate) : RemoveHealRate(Actors[Index]);
+			}
+			else if (Actors[Index]->HasKeyword(Core::ActorType_Undead) && Config::UndeadUpdateNeeded) {
+				Config::IncludeUndead ? SetUndeadHealRate(Actors[Index], Config::UndeadHealRate) : RemoveHealRate(Actors[Index]);
+			}
+			else if (Actors[Index]->HasKeyword(Core::ActorType_Daedra) && Config::DaedraUpdateNeeded) {
+				Config::IncludeDaedra ? SetDaedraHealRate(Actors[Index], Config::DaedraHealRate) : RemoveHealRate(Actors[Index]);
+			}
+			else if (
+				Config::HumanoidUpdateNeeded && 
+				!Actors[Index]->HasKeyword(Core::ActorType_Animal) && 
+				!Actors[Index]->HasKeyword(Core::ActorType_Undead) && 
+				!Actors[Index]->HasKeyword(Core::ActorType_Daedra)
+				) {
+				SetHumanoidHealRate(Actors[Index]);
+			}
+		}
+		else {
+			RemoveHealRate(Actors[Index]);
+		}
 	}
+
+	Config::AllUpdateNeeded = false;
+	Config::AnimalUpdateNeeded = false;
+	Config::DaedraUpdateNeeded = false;
+	Config::HumanoidUpdateNeeded = false;
+	Config::UndeadUpdateNeeded = false;
 }

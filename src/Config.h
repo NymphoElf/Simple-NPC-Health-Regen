@@ -33,7 +33,24 @@ namespace Config {
 	inline bool Uninstall = false;
 	inline bool OverrideRegenValues = false;
 
-	inline bool RegenUpdateNeeded = false;
+	inline bool AnimalUpdateNeeded = false;
+	inline bool DaedraUpdateNeeded = false;
+	inline bool HumanoidUpdateNeeded = false;
+	inline bool UndeadUpdateNeeded = false;
+
+	inline bool AllUpdateNeeded = false;
+
+	inline bool IncludeAnimals = false;
+	inline float AnimalHealRate = 0.5f;
+	inline float OriginalAnimalHealRate = 0.5f;
+
+	inline bool IncludeUndead = true;
+	inline float UndeadHealRate = 0.35f;
+	inline float OriginalUndeadHealRate = 0.35f;
+
+	inline bool IncludeDaedra = true;
+	inline float DaedraHealRate = 0.7f;
+	inline float OriginalDaedraHealRate = 0.7f;
 
 	namespace NPCRegenSettings {
 		void __stdcall Render();
@@ -43,6 +60,10 @@ namespace Config {
 		switch (EventType) {
 		case SKSEMenuFramework::Model::kOpenMenu:
 			MenuOpen = true;
+
+			OriginalAnimalHealRate = AnimalHealRate;
+			OriginalDaedraHealRate = DaedraHealRate;
+			OriginalUndeadHealRate = UndeadHealRate;
 
 			for (UINT8 Index = 0; Index < 10; ++Index) {
 				OriginalRaceHealthOverrides[Index] = RaceHealthOverrides[Index];
@@ -60,15 +81,34 @@ namespace Config {
 
 			for (UINT8 Index = 0; Index < 10; ++Index) {
 				if (OriginalRaceHealthOverrides[Index] != RaceHealthOverrides[Index]) {
-					RegenUpdateNeeded = true;
+					HumanoidUpdateNeeded = true;
 					break;
 				}
 			}
 
-			if (RegenUpdateNeeded) {
-				SetAllActorHealRates();
-				RegenUpdateNeeded = false;
+			if (OriginalAnimalHealRate != AnimalHealRate) {
+				AnimalUpdateNeeded = true;
 			}
+
+			if (OriginalUndeadHealRate != UndeadHealRate) {
+				UndeadUpdateNeeded = true;
+			}
+
+			if (OriginalDaedraHealRate != DaedraHealRate) {
+				DaedraUpdateNeeded = true;
+			}
+
+			if (AllUpdateNeeded) {
+				AnimalUpdateNeeded = true;
+				DaedraUpdateNeeded = true;
+				HumanoidUpdateNeeded = true;
+				UndeadUpdateNeeded = true;
+			}
+
+			if (HumanoidUpdateNeeded || AnimalUpdateNeeded || UndeadUpdateNeeded || DaedraUpdateNeeded) {
+				SetAllActorHealRates();
+			}
+
 			MenuOpen = false;
 			break;
 		default:

@@ -2,12 +2,7 @@
 
 namespace Logger {
 	enum LoggingType : unsigned int {
-		Misc,
 		Core,
-		NPC,
-		Config,
-
-		Debug,
 
 		TotalTypes
 	};
@@ -20,11 +15,7 @@ namespace Logger {
 	};
 
 	inline bool LoggingTypeEnabled[TotalTypes] = {
-		true, //Misc
-		true, //Core
-		true, //NPC
-		true, //Config
-		true  //Debug
+		true //Core
 	};
 
 	inline bool LoggingLevelEnabled[3] = {

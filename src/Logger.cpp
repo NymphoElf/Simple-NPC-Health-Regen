@@ -25,9 +25,9 @@ namespace Logger {
 		if (severity == Logger::Critical) {
 			WriteLog(logString, severity);
 		}
-		else if (loggingType == Logger::Debug && Logger::LoggingTypeEnabled[Logger::Debug]) {
+		/*else if (loggingType == Logger::Debug && Logger::LoggingTypeEnabled[Logger::Debug]) {
 			WriteLog(logString, severity);
-		}
+		}*/
 		else if (Logger::LoggingTypeEnabled[loggingType] && Logger::LoggingLevelEnabled[severity]) {
 			WriteLog(logString, severity);
 		}

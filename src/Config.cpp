@@ -25,15 +25,57 @@ void __stdcall NPCRegenSettings::Render() {
 	TableNextRow();
 
 	TableSetColumnIndex(Left);
+	TextUnformatted("Include Animals");
+
+	TableSetColumnIndex(Center);
+	IncludeAnimals ? TextUnformatted("YES") : TextUnformatted("NO");
+
+	TableSetColumnIndex(Right);
+	if (Button("Toggle Animals")) {
+		IncludeAnimals = !IncludeAnimals;
+		AnimalUpdateNeeded = true;
+	}
+
+	TableNextRow();
+
+	TableSetColumnIndex(Left);
+	TextUnformatted("Include Undead");
+
+	TableSetColumnIndex(Center);
+	IncludeUndead ? TextUnformatted("YES") : TextUnformatted("NO");
+
+	TableSetColumnIndex(Right);
+	if (Button("Toggle Undead")) {
+		IncludeUndead = !IncludeUndead;
+		UndeadUpdateNeeded = true;
+	}
+
+	TableNextRow();
+
+	TableSetColumnIndex(Left);
+	TextUnformatted("Include Daedra/Dremora");
+
+	TableSetColumnIndex(Center);
+	IncludeDaedra ? TextUnformatted("YES") : TextUnformatted("NO");
+
+	TableSetColumnIndex(Right);
+	if (Button("Toggle Daedra/Dremora")) {
+		IncludeDaedra = !IncludeDaedra;
+		AnimalUpdateNeeded = true;
+	}
+
+	TableNextRow();
+
+	TableSetColumnIndex(Left);
 	TextUnformatted("Override Health Regen Values");
 
 	TableSetColumnIndex(Center);
-	OverrideRegenValues ? TextUnformatted("Enabled") : TextUnformatted("Disabled");
+	OverrideRegenValues ? TextUnformatted("ENABLED") : TextUnformatted("DISABLED");
 
 	TableSetColumnIndex(Right);
 	if (Button("Toggle Regen Override")) {
 		OverrideRegenValues = !OverrideRegenValues;
-		RegenUpdateNeeded = true;
+		HumanoidUpdateNeeded = true;
 	}
 
 	ImGuiMCP::EndTable();
@@ -63,9 +105,24 @@ void __stdcall NPCRegenSettings::Render() {
 			RaceHealthOverrides[Index] = std::clamp(RaceHealthOverrides[Index], 0.0f, 2.0f);
 		}
 	}
+
+	if (IncludeAnimals) {
+		InputFloat("Animal Health Regen", &AnimalHealRate, 0.001f, 0.5f);
+		AnimalHealRate = std::clamp(AnimalHealRate, 0.0f, 2.0f);
+	}
+
+	if (IncludeUndead) {
+		InputFloat("Undead Health Regen", &UndeadHealRate, 0.001f, 0.5f);
+		UndeadHealRate = std::clamp(UndeadHealRate, 0.0f, 2.0f);
+	}
+
+	if (IncludeDaedra) {
+		InputFloat("Daedra/Dremora Health Regen", &DaedraHealRate, 0.001f, 0.5f);
+		DaedraHealRate = std::clamp(DaedraHealRate, 0.0f, 2.0f);
+	}
 	
-	if (Button("Force Refresh On Menu Exit")) {
-		RegenUpdateNeeded = true;
+	if (Button("Force Refresh All On Menu Exit")) {
+		AllUpdateNeeded = true;
 	}
 	
 	if (Button("Uninstall Mod")) {
