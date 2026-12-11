@@ -39,4 +39,6 @@ void InitializeCoreData() {
 
 	DefaultRaces[Redguard] = RE::TESForm::LookupByID<RE::TESRace>(0x00013748);
 	DefaultRaces[RedguardVampire] = RE::TESForm::LookupByID<RE::TESRace>(0x00088846);
+
+	ActorType_Creature = RE::TESForm::LookupByEditorID<RE::BGSKeyword>("ActorTypeCreature");
 }

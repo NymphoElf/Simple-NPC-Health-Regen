@@ -7,6 +7,7 @@
 #include "Config.h"
 #include "ModIntegration.h"
 #include "SaveLoad.h"
+#include "Regen.h"
 
 void InitializeLog()
 {
@@ -50,11 +51,13 @@ void OnMessage(SKSE::MessagingInterface::Message* message) {
 	case SKSE::MessagingInterface::kDataLoaded: //After PLUGIN (esp/esm/esl) files are loaded
 		logs::info("Data Loaded");
 
-		CheckInstalledMods();
-
 		InitializeCoreData();
 
 		SetConfigDefaults();
+
+		CheckInstalledMods();
+
+		TestNextFormID();
 		break;
 	case SKSE::MessagingInterface::kNewGame:
 		logs::info("New Game");

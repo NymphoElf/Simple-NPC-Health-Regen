@@ -4,6 +4,8 @@ namespace Core {
 	inline RE::TESDataHandler* DataHandler;
 	inline RE::Actor* Player;
 
+	inline RE::BGSKeyword* ActorType_Creature;
+
 	inline std::array<RE::TESRace*, 20> DefaultRaces;
 
 	enum DefaultRaceIndex {

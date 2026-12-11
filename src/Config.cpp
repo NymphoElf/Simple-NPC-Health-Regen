@@ -22,6 +22,7 @@ void __stdcall NPCRegenSettings::Render() {
 	using namespace ImGuiMCP;
 
 	BeginTable("SNHR_SettingsTable", 3);
+	TableNextRow();
 
 	TableSetColumnIndex(Left);
 	TextUnformatted("Override Health Regen Values");

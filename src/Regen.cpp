@@ -105,7 +105,7 @@ void SetHealRate(RE::Actor* akActor) {
 		}
 	}
 
-	Logger::Log("<Regen> [SetHealRate] DEBUG: Heal Rate set to " + std::to_string(HealRate), Logger::Debug, Logger::Info);
+	Logger::Log("<Regen> [SetHealRate] Heal Rate set to " + std::to_string(HealRate), Logger::Debug, Logger::Info);
 
 	akActor->AsActorValueOwner()->SetBaseActorValue(RE::ActorValue::kHealRate, HealRate);
 	akActor->AsActorValueOwner()->SetActorValue(RE::ActorValue::kHealRate, HealRate);
@@ -114,7 +114,25 @@ void SetHealRate(RE::Actor* akActor) {
 void RemoveHealRate(RE::Actor* akActor) {
 	akActor->AsActorValueOwner()->SetBaseActorValue(RE::ActorValue::kHealRate, 0.0f);
 	akActor->AsActorValueOwner()->SetActorValue(RE::ActorValue::kHealRate, 0.0f);
+
+	Logger::Log("<Regen> [RemoveHealRate] Heal Rate removed", Logger::Debug, Logger::Info);
 }
+
+/* - This did't work like I thought it would
+void TestNextFormID() {
+	const RE::TESFile* ThisPlugin;
+
+	ThisPlugin = Core::DataHandler->LookupLoadedModByIndex(0);
+
+	RE::FormID CurrentFormID = ThisPlugin->nextFormID;
+
+	while (CurrentFormID) {
+		Logger::Log("<Regen> [TestNextFormID] The Next Form ID is " + std::format("{:08x}", CurrentFormID), Logger::Debug, Logger::Info);
+		CurrentFormID = ThisPlugin->nextFormID;
+	}
+
+	Logger::Log("<Regen> [TestNextFormID] No more Form IDs", Logger::Debug, Logger::Info);
+}*/
 
 void SetAllActorHealRates() {
 	UINT8 FullPlugins = Core::DataHandler->GetLoadedModCount();
@@ -125,19 +143,17 @@ void SetAllActorHealRates() {
 	for (UINT8 PluginIndex = 0; PluginIndex < FullPlugins; ++PluginIndex) {
 		ThisPlugin = Core::DataHandler->LookupLoadedModByIndex(PluginIndex);
 
-		Logger::Log("<Regen> [SetAllActorHealRates] DEBUG: Full Plugin Name = " + std::string(ThisPlugin->GetFilename()), Logger::Debug, Logger::Info);
-
-		UINT32 FormCount = ThisPlugin->formCount;
+		Logger::Log("<Regen> [SetAllActorHealRates] Full Plugin Name = " + std::string(ThisPlugin->GetFilename()), Logger::Core, Logger::Info);
 
 		UINT32 StartingIndex = PluginIndex << 24;
-		for (UINT32 FormIndex = StartingIndex; FormIndex < StartingIndex + FormCount; ++FormIndex) {
+		for (UINT32 FormIndex = StartingIndex; FormIndex < StartingIndex + 0x00FFFFFF; ++FormIndex) {
 			RE::Actor* ThisActor = RE::TESForm::LookupByID<RE::Actor>(FormIndex);
 
 			if (!ThisActor || ThisActor == Core::Player) {
 				continue;
 			}
 
-			Logger::Log("<Regen> [SetAllActorHealRates] DEBUG: Found Actor " + LogActorData(ThisActor), Logger::Debug, Logger::Info);
+			Logger::Log("<Regen> [SetAllActorHealRates] Found Actor " + LogActorData(ThisActor), Logger::Core, Logger::Info);
 
 			if (!Config::Uninstall) {
 				SetHealRate(ThisActor);
@@ -151,19 +167,21 @@ void SetAllActorHealRates() {
 	for (UINT16 PluginIndex = 0; PluginIndex < LightPlugins; ++PluginIndex) {
 		ThisPlugin = Core::DataHandler->LookupLoadedLightModByIndex(PluginIndex);
 
-		Logger::Log("<Regen> [SetAllActorHealRates] DEBUG: Light Plugin Name = " + std::string(ThisPlugin->GetFilename()), Logger::Debug, Logger::Info);
+		Logger::Log("<Regen> [SetAllActorHealRates] Light Plugin Name = " + std::string(ThisPlugin->GetFilename()), Logger::Core, Logger::Info);
 
 		UINT32 FormCount = ThisPlugin->formCount;
+		Logger::Log("<Regen> [SetAllActorHealRates] Form Count = " + std::to_string(FormCount), Logger::Core, Logger::Info);
 
 		UINT32 StartingIndex = (0xFE << 24) + (PluginIndex << 12);
-		for (UINT32 FormIndex = StartingIndex; FormIndex < StartingIndex + FormCount; ++FormIndex) {
+		Logger::Log("<Regen> [SetAllActorHealRates] Starting Index = " + std::format("{:08X}", StartingIndex), Logger::Core, Logger::Info);
+		for (UINT32 FormIndex = StartingIndex; FormIndex < StartingIndex + 0x00000FFF; ++FormIndex) {
 			RE::Actor* ThisActor = RE::TESForm::LookupByID<RE::Actor>(FormIndex);
 
 			if (!ThisActor || ThisActor == Core::Player) {
 				continue;
 			}
 
-			Logger::Log("<Regen> [SetAllActorHealRates] DEBUG: Found Actor " + LogActorData(ThisActor), Logger::Debug, Logger::Info);
+			Logger::Log("<Regen> [SetAllActorHealRates] Found Actor " + LogActorData(ThisActor), Logger::Core, Logger::Info);
 
 			if (!Config::Uninstall) {
 				SetHealRate(ThisActor);
