@@ -4,7 +4,14 @@ namespace Core {
 	inline RE::TESDataHandler* DataHandler;
 	inline RE::Actor* Player;
 
-	inline RE::BGSKeyword* ActorType_Creature;
+	//Optional Include
+	inline RE::BGSKeyword* ActorType_Animal;
+	inline RE::BGSKeyword* ActorType_Undead;
+	inline RE::BGSKeyword* ActorType_Daedra;
+
+	//Forced Exclude
+	inline RE::BGSKeyword* ActorType_Dragon;
+	inline RE::BGSKeyword* ActorType_Dwarven;
 
 	inline std::array<RE::TESRace*, 20> DefaultRaces;
 

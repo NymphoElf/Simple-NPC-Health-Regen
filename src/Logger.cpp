@@ -42,3 +42,12 @@ std::string LogActorData(RE::Actor* ThisActor) {
 		return "NULL (00000000)";
 	}
 }
+
+std::string LogFormData(RE::TESForm* ThisForm) {
+	if (ThisForm) {
+		return std::string(ThisForm->GetName()) + " (" + std::format("{:08X}", ThisForm->GetFormID()) + ")";
+	}
+	else {
+		return "NULL (00000000)";
+	}
+}

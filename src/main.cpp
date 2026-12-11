@@ -56,8 +56,6 @@ void OnMessage(SKSE::MessagingInterface::Message* message) {
 		SetConfigDefaults();
 
 		CheckInstalledMods();
-
-		//TestNextFormID();
 		break;
 	case SKSE::MessagingInterface::kNewGame:
 		logs::info("New Game");

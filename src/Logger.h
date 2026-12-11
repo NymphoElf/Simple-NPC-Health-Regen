@@ -37,3 +37,4 @@ namespace Logger {
 }
 
 std::string LogActorData(RE::Actor* ThisActor);
+std::string LogFormData(RE::TESForm* ThisForm);

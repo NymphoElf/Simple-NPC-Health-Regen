@@ -118,77 +118,35 @@ void RemoveHealRate(RE::Actor* akActor) {
 	Logger::Log("<Regen> [RemoveHealRate] Heal Rate removed", Logger::Debug, Logger::Info);
 }
 
-/* - This did't work like I thought it would
-void TestNextFormID() {
-	const RE::TESFile* ThisPlugin;
-
-	ThisPlugin = Core::DataHandler->LookupLoadedModByIndex(0);
-
-	RE::FormID CurrentFormID = ThisPlugin->nextFormID;
-
-	while (CurrentFormID) {
-		Logger::Log("<Regen> [TestNextFormID] The Next Form ID is " + std::format("{:08x}", CurrentFormID), Logger::Debug, Logger::Info);
-		CurrentFormID = ThisPlugin->nextFormID;
-	}
-
-	Logger::Log("<Regen> [TestNextFormID] No more Form IDs", Logger::Debug, Logger::Info);
-}*/
-
 void SetAllActorHealRates() {
-	UINT8 FullPlugins = Core::DataHandler->GetLoadedModCount();
-	UINT16 LightPlugins = Core::DataHandler->GetLoadedLightModCount();
+	std::vector<RE::Actor*> Actors;
 
-	const RE::TESFile* ThisPlugin;
+	const auto& [forms, lock] = RE::TESForm::GetAllForms();
 
-	for (UINT8 PluginIndex = 0; PluginIndex < FullPlugins; ++PluginIndex) {
-		ThisPlugin = Core::DataHandler->LookupLoadedModByIndex(PluginIndex);
+	const RE::BSReadLockGuard guard{ lock };
 
-		Logger::Log("<Regen> [SetAllActorHealRates] Full Plugin Name = " + std::string(ThisPlugin->GetFilename()), Logger::Core, Logger::Info);
+	if (!forms) {
+		return;
+	}
 
-		UINT32 StartingIndex = PluginIndex << 24;
-		for (UINT32 FormIndex = StartingIndex; FormIndex < StartingIndex + 0x00FFFFFF; ++FormIndex) {
-			RE::Actor* ThisActor = RE::TESForm::LookupByID<RE::Actor>(FormIndex);
-
-			if (!ThisActor || ThisActor == Core::Player) {
-				continue;
-			}
-
-			Logger::Log("<Regen> [SetAllActorHealRates] Found Actor " + LogActorData(ThisActor), Logger::Core, Logger::Info);
-
-			if (!Config::Uninstall) {
-				SetHealRate(ThisActor);
-			}
-			else {
-				RemoveHealRate(ThisActor);
-			}
+	for (const auto& [id, form] : *forms) {
+		auto* actor = form ? form->As<RE::Actor>() : nullptr;
+		if (actor && !actor->IsPlayerRef() && !actor->HasKeyword(Core::ActorType_Dragon) && !actor->HasKeyword(Core::ActorType_Dwarven) &&
+				(
+					(actor->HasKeyword(Core::ActorType_Animal) && Config::IncludeAnimals) ||
+					(actor->HasKeyword(Core::ActorType_Undead) && Config::IncludeUndead) ||
+					(actor->HasKeyword(Core::ActorType_Daedra) && Config::IncludeDaedra) ||
+					(!actor->HasKeyword(Core::ActorType_Animal) && !actor->HasKeyword(Core::ActorType_Undead) && !actor->HasKeyword(Core::ActorType_Daedra))
+				)
+			) {
+			Actors.push_back(actor);
 		}
 	}
 
-	for (UINT16 PluginIndex = 0; PluginIndex < LightPlugins; ++PluginIndex) {
-		ThisPlugin = Core::DataHandler->LookupLoadedLightModByIndex(PluginIndex);
+	for (UINT32 Index = 0; Index < Actors.size(); ++Index) {
+		Logger::Log("<Regen> [SetAllActorHealRates] Actor Form is " + LogActorData(Actors[Index]), Logger::Core, Logger::Info);
+		Logger::Log("<Regen> [SetAllActorHealRates] Base Actor Form is " + LogFormData(Actors[Index]->GetActorBase()), Logger::Core, Logger::Info);
 
-		Logger::Log("<Regen> [SetAllActorHealRates] Light Plugin Name = " + std::string(ThisPlugin->GetFilename()), Logger::Core, Logger::Info);
-
-		UINT32 FormCount = ThisPlugin->formCount;
-		Logger::Log("<Regen> [SetAllActorHealRates] Form Count = " + std::to_string(FormCount), Logger::Core, Logger::Info);
-
-		UINT32 StartingIndex = (0xFE << 24) + (PluginIndex << 12);
-		Logger::Log("<Regen> [SetAllActorHealRates] Starting Index = " + std::format("{:08X}", StartingIndex), Logger::Core, Logger::Info);
-		for (UINT32 FormIndex = StartingIndex; FormIndex < StartingIndex + 0x00000FFF; ++FormIndex) {
-			RE::Actor* ThisActor = RE::TESForm::LookupByID<RE::Actor>(FormIndex);
-
-			if (!ThisActor || ThisActor == Core::Player) {
-				continue;
-			}
-
-			Logger::Log("<Regen> [SetAllActorHealRates] Found Actor " + LogActorData(ThisActor), Logger::Core, Logger::Info);
-
-			if (!Config::Uninstall) {
-				SetHealRate(ThisActor);
-			}
-			else {
-				RemoveHealRate(ThisActor);
-			}
-		}
+		Config::Uninstall ? RemoveHealRate(Actors[Index]) : SetHealRate(Actors[Index]);
 	}
 }

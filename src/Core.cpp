@@ -40,5 +40,10 @@ void InitializeCoreData() {
 	DefaultRaces[Redguard] = RE::TESForm::LookupByID<RE::TESRace>(0x00013748);
 	DefaultRaces[RedguardVampire] = RE::TESForm::LookupByID<RE::TESRace>(0x00088846);
 
-	ActorType_Creature = RE::TESForm::LookupByEditorID<RE::BGSKeyword>("ActorTypeCreature");
+	ActorType_Animal = RE::TESForm::LookupByEditorID<RE::BGSKeyword>("ActorTypeAnimal");
+	ActorType_Daedra = RE::TESForm::LookupByEditorID<RE::BGSKeyword>("ActorTypeDaedra");
+	ActorType_Undead = RE::TESForm::LookupByEditorID<RE::BGSKeyword>("ActorTypeUndead");
+
+	ActorType_Dragon = RE::TESForm::LookupByEditorID<RE::BGSKeyword>("ActorTypeUndead");
+	ActorType_Dwarven = RE::TESForm::LookupByEditorID<RE::BGSKeyword>("ActorTypeDwarven");
 }
