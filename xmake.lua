@@ -12,7 +12,7 @@ set_runtimes("MT")
 
 set_policy("package.requires_lock", true)
 
-add_rules("mode.debug", "mode.release")
+add_rules("mode.debug", "mode.release", "mode.releasedbg")
 
 target("Simple-NPC-Health-Regen")
     -- add dependencies to target
